@@ -1,0 +1,34 @@
+services:
+  backend:
+    image: myapp/backend:2.0
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend
+    #сохраняем все записи не только в контейнере, а также в отдельной папке
+    volumes:
+      - ./backend/data:/app/data
+    ports:
+     - "8080:8080"
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  frontend:
+    image: myapp/frontend:2.0
+    build:
+      context: ./frontend/my-app
+      dockerfile: Dockerfile
+    container_name: frontend
+    networks:
+      - app-network
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    depends_on:
+      - backend
+    command: sh -c "npm install -g serve && serve -s build -l 3000"
+
+networks:
+  app-network:
+    driver: bridge
